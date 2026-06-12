@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="min-h-screen flex items-center justify-center bg-gradient-to-br from-church-dark to-church-blue text-white px-4">
+  <div class="text-center max-w-lg">
+    <span class="text-8xl font-display font-bold text-white/20">404</span>
+    <h1 class="font-display text-4xl mt-4 mb-3">Página No Encontrada</h1>
+    <p class="text-slate-300 mb-8">Lo sentimos, la página que buscas no existe o fue movida.</p>
+    <a href="{{ url_for('main.index') }}" class="inline-flex items-center gap-2 px-8 py-3 bg-church-gold text-church-dark font-semibold rounded-lg hover:bg-yellow-400 transition-colors no-underline">
+      Volver al Inicio
+    </a>
+  </div>
+</section>
+{% endblock %}

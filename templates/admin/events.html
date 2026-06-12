@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin — Eventos</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: { colors: { church: { blue: '#1E3A8A', gold: '#F59E0B', dark: '#0F172A' } } },
+      },
+    }
+  </script>
+</head>
+<body class="bg-slate-100 font-sans antialiased">
+  <header class="bg-white shadow-sm border-b border-slate-200">
+    <div class="max-w-7xl mx-auto px-4 h-16 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <span class="font-bold text-slate-800 text-lg">Admin — Eventos</span>
+        <span class="text-xs bg-slate-100 text-slate-500 px-2 py-1 rounded-full">{{ org_name }}</span>
+      </div>
+      <div class="flex items-center gap-4">
+        <a href="{{ url_for('admin.event_new') }}" class="px-4 py-2 bg-church-blue text-white text-sm font-semibold rounded-lg hover:bg-blue-800 transition-colors no-underline">
+          + Nuevo Evento
+        </a>
+        <a href="{{ url_for('main.index') }}" target="_blank" class="text-sm text-slate-500 hover:text-church-blue no-underline">Ver sitio</a>
+        <a href="{{ url_for('admin.logout') }}" class="text-sm text-red-600 hover:underline no-underline">Cerrar sesión</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 py-8">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        {% for category, message in messages %}
+          <div class="mb-4 px-4 py-3 rounded-lg text-white text-sm {{ 'bg-emerald-600' if category == 'success' else 'bg-red-600' }}">
+            {{ message }}
+          </div>
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+
+    <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
+      <div class="flex items-center gap-2">
+        <a href="{{ url_for('admin.events', filter='all') }}" class="px-3 py-1.5 text-sm rounded-lg {{ 'bg-church-blue text-white' if filter == 'all' else 'bg-white text-slate-600 hover:bg-slate-50' }} no-underline border border-slate-200">Todos</a>
+        <a href="{{ url_for('admin.events', filter='upcoming') }}" class="px-3 py-1.5 text-sm rounded-lg {{ 'bg-church-blue text-white' if filter == 'upcoming' else 'bg-white text-slate-600 hover:bg-slate-50' }} no-underline border border-slate-200">Próximos</a>
+        <a href="{{ url_for('admin.events', filter='past') }}" class="px-3 py-1.5 text-sm rounded-lg {{ 'bg-church-blue text-white' if filter == 'past' else 'bg-white text-slate-600 hover:bg-slate-50' }} no-underline border border-slate-200">Pasados</a>
+      </div>
+      <form method="POST" action="{{ url_for('admin.clean_past_events') }}" onsubmit="return confirm('¿Eliminar todos los eventos pasados? Esta acción no se puede deshacer.');">
+        <button type="submit" class="px-4 py-1.5 bg-red-100 text-red-700 text-sm font-medium rounded-lg hover:bg-red-200 transition-colors border border-red-200">
+          Limpiar pasados
+        </button>
+      </form>
+    </div>
+
+    <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+      {% if events %}
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm">
+          <thead class="bg-slate-50 border-b border-slate-200">
+            <tr>
+              <th class="text-left px-4 py-3 font-semibold text-slate-600">Título</th>
+              <th class="text-left px-4 py-3 font-semibold text-slate-600">Fecha</th>
+              <th class="text-left px-4 py-3 font-semibold text-slate-600">Hora</th>
+              <th class="text-left px-4 py-3 font-semibold text-slate-600">Ubicación</th>
+              <th class="text-center px-4 py-3 font-semibold text-slate-600">Imagen</th>
+              <th class="text-center px-4 py-3 font-semibold text-slate-600">Video</th>
+              <th class="text-center px-4 py-3 font-semibold text-slate-600">Destacado</th>
+              <th class="text-right px-4 py-3 font-semibold text-slate-600">Acciones</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100">
+            {% for event in events %}
+            <tr class="{{ 'bg-red-50/30' if event.is_past else 'hover:bg-slate-50' }}">
+              <td class="px-4 py-3 font-medium text-slate-800">
+                {{ event.title }}
+                {% if event.is_past %}
+                  <span class="ml-2 text-xs bg-red-100 text-red-600 px-2 py-0.5 rounded-full">Pasado</span>
+                {% endif %}
+              </td>
+              <td class="px-4 py-3 text-slate-600">{{ event.formatted_date }}</td>
+              <td class="px-4 py-3 text-slate-600">{{ event.event_time or '—' }}</td>
+              <td class="px-4 py-3 text-slate-600 max-w-[150px] truncate">{{ event.location or '—' }}</td>
+              <td class="px-4 py-3 text-center text-slate-600">
+                {% if event.image_filename %}
+                  <span class="text-emerald-600 text-xs font-medium">Sí</span>
+                {% else %}
+                  <span class="text-slate-400">—</span>
+                {% endif %}
+              </td>
+              <td class="px-4 py-3 text-center text-slate-600">
+                {% if event.video_url %}
+                  <span class="text-emerald-600 text-xs font-medium">Sí</span>
+                {% else %}
+                  <span class="text-slate-400">—</span>
+                {% endif %}
+              </td>
+              <td class="px-4 py-3 text-center">
+                {% if event.is_featured %}
+                  <span class="text-church-gold text-xs font-bold">★</span>
+                {% else %}
+                  <span class="text-slate-300">—</span>
+                {% endif %}
+              </td>
+              <td class="px-4 py-3 text-right">
+                <div class="flex items-center justify-end gap-2">
+                  <a href="{{ url_for('admin.event_edit', event_id=event.id) }}" class="px-3 py-1 text-xs bg-church-blue/10 text-church-blue rounded-lg hover:bg-church-blue/20 no-underline">Editar</a>
+                  <form method="POST" action="{{ url_for('admin.event_delete', event_id=event.id) }}" onsubmit="return confirm('¿Eliminar «{{ event.title }}»?');" class="inline">
+                    <button type="submit" class="px-3 py-1 text-xs bg-red-100 text-red-700 rounded-lg hover:bg-red-200">Eliminar</button>
+                  </form>
+                </div>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+        <div class="text-center py-16 text-slate-500">
+          <svg class="w-12 h-12 mx-auto mb-4 text-slate-300" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 6h12M6 12h12M6 18h12"/>
+          </svg>
+          <p class="text-lg font-medium mb-1">No hay eventos</p>
+          <p class="text-sm mb-4">Crea tu primer evento para que aparezca en la página.</p>
+          <a href="{{ url_for('admin.event_new') }}" class="inline-flex px-4 py-2 bg-church-blue text-white text-sm font-semibold rounded-lg hover:bg-blue-800 transition-colors no-underline">
+            + Crear Evento
+          </a>
+        </div>
+      {% endif %}
+    </div>
+
+    {% if pagination.pages > 1 %}
+    <div class="mt-6 flex justify-center gap-2">
+      {% for page_num in range(1, pagination.pages + 1) %}
+        <a href="{{ url_for('admin.events', page=page_num, filter=filter) }}"
+           class="px-3 py-1.5 text-sm rounded-lg no-underline {{ 'bg-church-blue text-white' if page_num == pagination.page else 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-50' }}">
+          {{ page_num }}
+        </a>
+      {% endfor %}
+    </div>
+    {% endif %}
+  </main>
+</body>
+</html>

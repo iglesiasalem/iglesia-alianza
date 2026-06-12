@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin — Hero (Inicio)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: { colors: { church: { blue: '#1E3A8A', gold: '#F59E0B', dark: '#0F172A' } } },
+      },
+    }
+  </script>
+</head>
+<body class="bg-slate-100 font-sans antialiased min-h-screen">
+  {% include "admin/_sidebar.html" %}
+
+  <div class="lg:pl-64">
+    <header class="bg-white shadow-sm border-b border-slate-200 sticky top-0 z-30">
+      <div class="h-16 px-4 sm:px-6 flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <button id="sidebar-toggle" class="lg:hidden p-2 rounded-md text-slate-500 hover:bg-slate-100">
+            <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
+          </button>
+          <h1 class="font-bold text-slate-800 text-lg">Hero — Página de Inicio</h1>
+        </div>
+        <div class="flex items-center gap-3">
+          <a href="{{ url_for('main.index') }}" target="_blank" class="text-sm text-slate-500 hover:text-church-blue no-underline">Ver sitio</a>
+          <a href="{{ url_for('admin.logout') }}" class="text-sm text-red-600 hover:underline no-underline">Cerrar sesión</a>
+        </div>
+      </div>
+    </header>
+
+    <main class="p-4 sm:p-6 lg:p-8 max-w-3xl">
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+          {% for category, message in messages %}
+            <div class="mb-6 px-4 py-3 rounded-lg text-white text-sm {{ 'bg-emerald-600' if category == 'success' else 'bg-red-600' }}">{{ message }}</div>
+          {% endfor %}
+        {% endif %}
+      {% endwith %}
+
+      <form method="POST" action="" enctype="multipart/form-data" class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 sm:p-8 space-y-6">
+        <div>
+          <label class="block text-sm font-medium text-slate-700 mb-1">Imagen de fondo</label>
+          {% if content.get('hero_image') %}
+          <div class="mb-3 rounded-xl overflow-hidden border border-slate-200">
+            <img src="{{ content['hero_image'] }}" alt="Fondo actual" class="w-full h-48 object-cover">
+          </div>
+          <label class="flex items-center gap-2 cursor-pointer mb-3">
+            <input type="checkbox" name="remove_image" value="1" class="rounded border-slate-300 text-red-600">
+            <span class="text-sm text-red-600">Eliminar imagen actual</span>
+          </label>
+          {% endif %}
+          <input type="file" name="bg_image" accept="image/png,image/jpeg,image/gif,image/webp"
+                 class="w-full text-sm text-slate-500 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-church-blue/10 file:text-church-blue hover:file:bg-church-blue/20">
+          <p class="text-xs text-slate-400 mt-1">Sube una imagen o ingresa una URL externa</p>
+        </div>
+
+        <div>
+          <label for="bg_url" class="block text-sm font-medium text-slate-700 mb-1">O usa una URL externa</label>
+          <input type="url" name="bg_url" id="bg_url"
+                 value="{{ content.get('hero_image', '') }}"
+                 class="w-full rounded-lg border border-slate-300 px-4 py-3 focus:outline-none focus:ring-2 focus:ring-church-blue"
+                 placeholder="https://ejemplo.com/imagen.jpg">
+        </div>
+
+        <div class="border-t border-slate-100 pt-6">
+          <div class="bg-blue-50 border border-blue-200 rounded-xl p-4 text-sm text-blue-800">
+            <strong>💡 Títulos:</strong> Ahora puedes editar el título, subtítulo, versículo y todos los textos desde
+            <a href="{{ url_for('admin.cms_settings') }}" class="text-church-blue font-semibold hover:underline">Configuración General</a>.
+          </div>
+          <p class="text-xs text-slate-400 mt-3 mb-0">Vista previa actual del título: <strong>{{ settings.hero_title or settings.org_name }}</strong></p>
+          {% if settings.hero_subtitle %}
+          <p class="text-xs text-slate-400">Subtítulo: <strong>{{ settings.hero_subtitle[:60] }}{% if settings.hero_subtitle|length > 60 %}...{% endif %}</strong></p>
+          {% endif %}
+        </div>
+
+        <div class="flex gap-4 pt-4 border-t border-slate-100">
+          <button type="submit" class="px-8 py-3 bg-church-blue text-white font-semibold rounded-lg hover:bg-blue-800 transition-colors">Guardar cambios</button>
+          <a href="{{ url_for('admin.cms_dashboard') }}" class="px-8 py-3 text-slate-600 font-medium rounded-lg hover:bg-slate-100 transition-colors no-underline">Cancelar</a>
+        </div>
+      </form>
+
+      <div class="mt-6 bg-blue-50 border border-blue-200 rounded-xl p-4 text-sm text-blue-800">
+        <strong class="font-semibold">💡 Vista previa:</strong> La imagen se mostrará en la portada del sitio. Recomendación: 1920x1080px, formato JPG o WEBP.
+      </div>
+    </main>
+  </div>
+
+  <script>
+    document.getElementById('sidebar-toggle')?.addEventListener('click', function() {
+      document.getElementById('sidebar')?.classList.toggle('-translate-x-full');
+    });
+  </script>
+</body>
+</html>

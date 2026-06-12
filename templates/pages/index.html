@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+{% include "components/hero.html" %}
+
+<section class="py-16 md:py-24 bg-white" aria-label="Próximo servicio">
+  <div class="max-w-5xl mx-auto px-4 sm:px-6 text-center">
+    <h2 class="font-display text-3xl md:text-4xl text-church-dark mb-4">Próximo Servicio</h2>
+    <p class="text-slate-500 mb-8">Te esperamos en nuestra sede en Dolores, Tolima</p>
+    <div id="countdown" class="grid grid-cols-4 gap-4 max-w-lg mx-auto mb-10" role="timer" aria-label="Cuenta regresiva para el próximo servicio">
+      <div class="bg-slate-50 rounded-xl p-4">
+        <span class="countdown-value block text-3xl font-bold text-church-blue" data-unit="dias">00</span>
+        <span class="text-xs text-slate-500 uppercase tracking-wide">Días</span>
+      </div>
+      <div class="bg-slate-50 rounded-xl p-4">
+        <span class="countdown-value block text-3xl font-bold text-church-blue" data-unit="horas">00</span>
+        <span class="text-xs text-slate-500 uppercase tracking-wide">Horas</span>
+      </div>
+      <div class="bg-slate-50 rounded-xl p-4">
+        <span class="countdown-value block text-3xl font-bold text-church-blue" data-unit="minutos">00</span>
+        <span class="text-xs text-slate-500 uppercase tracking-wide">Min</span>
+      </div>
+      <div class="bg-slate-50 rounded-xl p-4">
+        <span class="countdown-value block text-3xl font-bold text-church-blue" data-unit="segundos">00</span>
+        <span class="text-xs text-slate-500 uppercase tracking-wide">Seg</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="py-16 md:py-24 bg-slate-50" aria-label="Horarios de servicios">
+  <div class="max-w-6xl mx-auto px-4 sm:px-6">
+    <h2 class="font-display text-3xl md:text-4xl text-church-dark text-center mb-12">Nuestros Horarios</h2>
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+      <div class="bg-white rounded-2xl p-8 shadow-sm border border-slate-100 text-center">
+        <div class="w-12 h-12 bg-purple-100 rounded-full flex items-center justify-center mx-auto mb-4">
+          <svg class="w-6 h-6 text-purple-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+        </div>
+        <h3 class="font-semibold text-lg text-church-dark mb-2">Sábado</h3>
+        <p class="text-purple-600 font-medium">{{ horarios.sabado }}</p>
+      </div>
+      <div class="bg-white rounded-2xl p-8 shadow-sm border border-slate-100 text-center">
+        <div class="w-12 h-12 bg-church-blue/10 rounded-full flex items-center justify-center mx-auto mb-4">
+          <svg class="w-6 h-6 text-church-blue" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
+        </div>
+        <h3 class="font-semibold text-lg text-church-dark mb-2">Domingo</h3>
+        <p class="text-church-blue font-medium">{{ horarios.domingo }}</p>
+      </div>
+      <div class="bg-white rounded-2xl p-8 shadow-sm border border-slate-100 text-center">
+        <div class="w-12 h-12 bg-amber-100 rounded-full flex items-center justify-center mx-auto mb-4">
+          <svg class="w-6 h-6 text-amber-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
+        </div>
+        <h3 class="font-semibold text-lg text-church-dark mb-2">Miércoles — Estudio EFI</h3>
+        <p class="text-amber-600 font-medium">{{ horarios.miercoles }}</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="py-16 md:py-24 bg-white" aria-label="Versículo del día">
+  <div class="max-w-3xl mx-auto px-4 sm:px-6 text-center">
+    <svg class="w-10 h-10 text-church-gold mx-auto mb-4 opacity-50" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8l-6-6z"/><path d="M14 2v6h6"/></svg>
+    <blockquote class="font-display text-2xl md:text-3xl text-church-dark leading-relaxed italic">
+      "{{ verse_text }}"
+    </blockquote>
+    <cite class="block mt-4 text-church-blue font-semibold not-italic">— {{ verse_ref }}</cite>
+  </div>
+</section>
+
+<section class="py-16 md:py-24 bg-slate-50" aria-label="Mapa">
+  <div class="max-w-6xl mx-auto px-4 sm:px-6">
+    <h2 class="font-display text-3xl md:text-4xl text-church-dark text-center mb-4">Encuéntranos</h2>
+    <p class="text-slate-500 text-center mb-8">Estamos ubicados en Dolores, Tolima</p>
+    <div class="rounded-2xl overflow-hidden shadow-lg aspect-video bg-slate-200">
+      <iframe title="Ubicación de la iglesia en Dolores, Tolima"
+              src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d127348.78957560727!2d-74.5833!3d3.5333!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x8e3f0b8a1b1b1b1b%3A0x1b1b1b1b1b1b1b1b!2sDolores%2C%20Tolima!5e0!3m2!1ses!2sco!4v1"
+              class="w-full h-full min-h-[300px]"
+              loading="lazy"
+              referrerpolicy="no-referrer-when-downgrade"
+              allowfullscreen>
+      </iframe>
+    </div>
+  </div>
+</section>
+
+{% endblock %}

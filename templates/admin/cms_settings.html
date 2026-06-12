@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin — Configuración General</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: { colors: { church: { blue: '#1E3A8A', gold: '#F59E0B', dark: '#0F172A' } } },
+      },
+    }
+  </script>
+</head>
+<body class="bg-slate-100 font-sans antialiased min-h-screen">
+  {% include "admin/_sidebar.html" %}
+
+  <div class="lg:pl-64">
+    <header class="bg-white shadow-sm border-b border-slate-200 sticky top-0 z-30">
+      <div class="h-16 px-4 sm:px-6 flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <button id="sidebar-toggle" class="lg:hidden p-2 rounded-md text-slate-500 hover:bg-slate-100">
+            <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
+          </button>
+          <h1 class="font-bold text-slate-800 text-lg">Configuración General</h1>
+        </div>
+        <div class="flex items-center gap-3">
+          <a href="{{ url_for('main.index') }}" target="_blank" class="text-sm text-slate-500 hover:text-church-blue no-underline">Ver sitio</a>
+          <a href="{{ url_for('admin.logout') }}" class="text-sm text-red-600 hover:underline no-underline">Cerrar sesión</a>
+        </div>
+      </div>
+    </header>
+
+    <main class="p-4 sm:p-6 lg:p-8 max-w-4xl">
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+          {% for category, message in messages %}
+            <div class="mb-6 px-4 py-3 rounded-lg text-white text-sm {{ 'bg-emerald-600' if category == 'success' else 'bg-red-600' }}">{{ message }}</div>
+          {% endfor %}
+        {% endif %}
+      {% endwith %}
+
+      <form method="POST" action="" enctype="multipart/form-data" class="space-y-8">
+
+        <!-- Información de la Iglesia -->
+        <section class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 sm:p-8">
+          <h2 class="font-bold text-xl text-slate-800 mb-1">Información de la Iglesia</h2>
+          <p class="text-sm text-slate-500 mb-6">Datos generales que aparecen en todo el sitio</p>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+            <div>
+              <label for="org_name" class="block text-sm font-medium text-slate-700 mb-1">Nombre de la Iglesia</label>
+              <input type="text" name="org_name" id="org_name" value="{{ settings.org_name }}"
+                     class="w-full rounded-lg border border-slate-300 px-4 py-3 focus:outline-none focus:ring-2 focus:ring-church-blue">
+            </div>
+            <div>
+              <label for="org_full_name" class="block text-sm font-medium text-slate-700 mb-1">Nombre completo (denominación)</label>
+              <input type="text" name="org_full_name" id="org_full_name" value="{{ settings.org_full_name }}"
+                     class="w-full rounded-lg border border-slate-300 px-4 py-3 focus:outline-none focus:ring-2 focus:ring-church-blue">
+            </div>
+            <div>
+              <label for="sede" class="block text-sm font-medium text-slate-700 mb-1">Sede / Ubicación</label>
+              <input type="text" name="sede" id="sede" value="{{ settings.sede }}"
+                     class="w-full rounded-lg border border-slate-300 px-4 py-3 focus:outline-none focus:ring-2 focus:ring-church-blue"
+                     placeholder="Dolores, Tolima, Colombia">
+            </div>
+            <div>
+              <label for="pastor" class="block text-sm font-medium text-slate-700 mb-1">Nombre del Pastor</label>
+              <input type="text" name="pastor" id="pastor" value="{{ settings.pastor }}"
+                     class="w-full rounded-lg border border-slate-300 px-4 py-3 focus:outline-none focus:ring-2 focus:ring-church-blue"
+                     placeholder="Ps. Nombre Apellido">
+            </div>
+            <div>
+              <label for="direccion" class="block text-sm font-medium text-slate-700 mb-1">Dirección</label>
+              <input type="text" name="direccion" id="direccion" value="{{ settings.direccion }}"
+                     class="w-full rounded-lg border border-slate-300 px-4 py-3 focus:outline-none focus:ring-2 focus:ring-church-blue"
+                     placeholder="Calle Principal #X-XX, Dolores">
+            </div>
+            <div>
+              <label for="whatsapp" class="block text-sm font-medium text-slate-700 mb-1">WhatsApp (+57...)</label>
+              <input type="text" name="whatsapp" id="whatsapp" value="{{ settings.whatsapp }}"
+                     class="w-full rounded-lg border border-slate-300 px-4 py-3 focus:outline-none focus:ring-2 focus:ring-church-blue"
+                     placeholder="+573001234567">
+            </div>
+          </div>
+        </section>
+
+        <!-- Logo -->
+        <section class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 sm:p-8">
+          <h2 class="font-bold text-xl text-slate-800 mb-1">Logo</h2>
+          <p class="text-sm text-slate-500 mb-6">Logo que aparece en la barra de navegación</p>
+
+          {% if settings.logo_filename %}
+          <div class="mb-3">
+            <img src="{{ url_for('static', filename='uploads/logo/' + settings.logo_filename) }}"
+                 alt="Logo actual" class="w-24 h-24 object-contain rounded-xl border border-slate-200">
+          </div>
+          <label class="flex items-center gap-2 cursor-pointer mb-4">
+            <input type="checkbox" name="remove_logo" value="1" class="rounded border-slate-300 text-red-600">
+            <span class="text-sm text-red-600">Eliminar logo actual</span>
+          </label>
+          {% else %}
+          <div class="mb-4 p-6 bg-slate-50 rounded-xl border-2 border-dashed border-slate-200 text-center">
+            <svg class="w-10 h-10 text-slate-300 mx-auto mb-2" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+            </svg>
+            <p class="text-sm text-slate-400">No hay logo. Sube uno.</p>
+          </div>
+          {% endif %}
+          <input type="file" name="logo" accept="image/png,image/jpeg,image/gif,image/webp"
+                 class="w-full text-sm text-slate-500 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-church-blue/10 file:text-church-blue hover:file:bg-church-blue/20">
+        </section>
+
+        <!-- Redes Sociales -->
+        <section class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 sm:p-8">
+          <h2 class="font-bold text-xl text-slate-800 mb-1">Redes Sociales</h2>
+          <p class="text-sm text-slate-500 mb-6">Enlaces a tus redes (aparecen en el footer)</p>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+            <div>
+              <label for="facebook_url" class="block text-sm font-medium text-slate-700 mb-1">Facebook URL</label>
+              <input type="url" name="facebook_url" id="facebook_url" value="{{ settings.facebook_url }}"
+                     class="w-full rounded-lg border border-slate-300 px-4 py-3 focus:outline-none focus:ring-2 focus:ring-church-blue"
+                     placeholder="https://facebook.com/...">
+            </div>
+            <div>
+              <label for="youtube_url" class="block text-sm font-medium text-slate-700 mb-1">YouTube URL</label>
+              <input type="url" name="youtube_url" id="youtube_url" value="{{ settings.youtube_url }}"
+                     class="w-full rounded-lg border border-slate-300 px-4 py-3 focus:outline-none focus:ring-2 focus:ring-church-blue"
+                     placeholder="https://youtube.com/@...">
+            </div>
+            <div>
+              <label for="instagram_url" class="block text-sm font-medium text-slate-700 mb-1">Instagram URL</label>
+              <input type="url" name="instagram_url" id="instagram_url" value="{{ settings.instagram_url }}"
+                     class="w-full rounded-lg border border-slate-300 px-4 py-3 focus:outline-none focus:ring-2 focus:ring-church-blue"
+                     placeholder="https://instagram.com/...">
+            </div>
+          </div>
+        </section>
+
+        <!-- Horarios de Servicios -->
+        <section class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 sm:p-8">
+          <h2 class="font-bold text-xl text-slate-800 mb-1">Horarios de Servicios</h2>
+          <p class="text-sm text-slate-500 mb-6">Horarios que se muestran en el inicio, footer y contacto</p>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+            <div>
+              <label for="horario_sabado" class="block text-sm font-medium text-slate-700 mb-1">Sábado</label>
+              <input type="text" name="horario_sabado" id="horario_sabado" value="{{ settings.horario_sabado }}"
+                     class="w-full rounded-lg border border-slate-300 px-4 py-3 focus:outline-none focus:ring-2 focus:ring-church-blue"
+                     placeholder="6:00 PM — 9:00 PM">
+            </div>
+            <div>
+              <label for="horario_domingo" class="block text-sm font-medium text-slate-700 mb-1">Domingo</label>
+              <input type="text" name="horario_domingo" id="horario_domingo" value="{{ settings.horario_domingo }}"
+                     class="w-full rounded-lg border border-slate-300 px-4 py-3 focus:outline-none focus:ring-2 focus:ring-church-blue"
+                     placeholder="9:30 AM — 12:00 PM">
+            </div>
+            <div>
+              <label for="horario_miercoles" class="block text-sm font-medium text-slate-700 mb-1">Miércoles — Estudio EFI</label>
+              <input type="text" name="horario_miercoles" id="horario_miercoles" value="{{ settings.horario_miercoles }}"
+                     class="w-full rounded-lg border border-slate-300 px-4 py-3 focus:outline-none focus:ring-2 focus:ring-church-blue"
+                     placeholder="7:00 PM — Estudio EFI">
+            </div>
+          </div>
+        </section>
+
+        <!-- Versículo Principal -->
+        <section class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 sm:p-8">
+          <h2 class="font-bold text-xl text-slate-800 mb-1">Versículo Principal</h2>
+          <p class="text-sm text-slate-500 mb-6">Aparece en el Hero de la portada y en el footer</p>
+
+          <div class="space-y-5">
+            <div>
+              <label for="verse_text" class="block text-sm font-medium text-slate-700 mb-1">Texto del versículo</label>
+              <textarea name="verse_text" id="verse_text" rows="3"
+                        class="w-full rounded-lg border border-slate-300 px-4 py-3 focus:outline-none focus:ring-2 focus:ring-church-blue"
+                        placeholder="Por tanto, id, y haced discípulos...">{{ settings.verse_text }}</textarea>
+            </div>
+            <div>
+              <label for="verse_ref" class="block text-sm font-medium text-slate-700 mb-1">Referencia</label>
+              <input type="text" name="verse_ref" id="verse_ref" value="{{ settings.verse_ref }}"
+                     class="w-full rounded-lg border border-slate-300 px-4 py-3 focus:outline-none focus:ring-2 focus:ring-church-blue"
+                     placeholder="Mateo 28:19">
+            </div>
+          </div>
+        </section>
+
+        <!-- Hero Titles -->
+        <section class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 sm:p-8">
+          <h2 class="font-bold text-xl text-slate-800 mb-1">Títulos del Hero (Portada)</h2>
+          <p class="text-sm text-slate-500 mb-6">Personaliza los textos que aparecen sobre la imagen de fondo</p>
+
+          <div class="space-y-5">
+            <div>
+              <label for="hero_title" class="block text-sm font-medium text-slate-700 mb-1">Título principal</label>
+              <input type="text" name="hero_title" id="hero_title" value="{{ settings.hero_title }}"
+                     class="w-full rounded-lg border border-slate-300 px-4 py-3 focus:outline-none focus:ring-2 focus:ring-church-blue"
+                     placeholder="Iglesia Cristiana La Alianza">
+              <p class="text-xs text-slate-400 mt-1">Si está vacío, se usará el nombre de la iglesia</p>
+            </div>
+            <div>
+              <label for="hero_subtitle" class="block text-sm font-medium text-slate-700 mb-1">Subtítulo</label>
+              <textarea name="hero_subtitle" id="hero_subtitle" rows="2"
+                        class="w-full rounded-lg border border-slate-300 px-4 py-3 focus:outline-none focus:ring-2 focus:ring-church-blue"
+                        placeholder="Texto opcional debajo del título...">{{ settings.hero_subtitle }}</textarea>
+              <p class="text-xs text-slate-400 mt-1">Subtítulo opcional. Si está vacío, se mostrará el versículo.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- Submit -->
+        <div class="flex gap-4 pt-4">
+          <button type="submit" class="px-8 py-3 bg-church-blue text-white font-semibold rounded-lg hover:bg-blue-800 transition-colors">Guardar todos los cambios</button>
+          <a href="{{ url_for('admin.cms_dashboard') }}" class="px-8 py-3 text-slate-600 font-medium rounded-lg hover:bg-slate-100 transition-colors no-underline">Cancelar</a>
+        </div>
+      </form>
+
+      <div class="mt-6 bg-blue-50 border border-blue-200 rounded-xl p-4 text-sm text-blue-800">
+        <strong>💡 Importante:</strong> Todos estos valores se guardan en la base de datos y se reflejan automáticamente en todo el sitio web. No necesitas reiniciar el servidor.
+      </div>
+    </main>
+  </div>
+
+  <script>
+    document.getElementById('sidebar-toggle')?.addEventListener('click', function() {
+      document.getElementById('sidebar')?.classList.toggle('-translate-x-full');
+    });
+  </script>
+</body>
+</html>

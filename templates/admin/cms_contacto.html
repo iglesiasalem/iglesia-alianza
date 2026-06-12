@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin — Contacto</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: { colors: { church: { blue: '#1E3A8A', gold: '#F59E0B', dark: '#0F172A' } } },
+      },
+    }
+  </script>
+</head>
+<body class="bg-slate-100 font-sans antialiased min-h-screen">
+  {% include "admin/_sidebar.html" %}
+
+  <div class="lg:pl-64">
+    <header class="bg-white shadow-sm border-b border-slate-200 sticky top-0 z-30">
+      <div class="h-16 px-4 sm:px-6 flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <button id="sidebar-toggle" class="lg:hidden p-2 rounded-md text-slate-500 hover:bg-slate-100">
+            <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
+          </button>
+          <h1 class="font-bold text-slate-800 text-lg">Información de Contacto</h1>
+        </div>
+        <div class="flex items-center gap-3">
+          <a href="{{ url_for('main.index') }}" target="_blank" class="text-sm text-slate-500 hover:text-church-blue no-underline">Ver sitio</a>
+          <a href="{{ url_for('admin.logout') }}" class="text-sm text-red-600 hover:underline no-underline">Cerrar sesión</a>
+        </div>
+      </div>
+    </header>
+
+    <main class="p-4 sm:p-6 lg:p-8 max-w-3xl">
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+          {% for category, message in messages %}
+            <div class="mb-6 px-4 py-3 rounded-lg text-white text-sm {{ 'bg-emerald-600' if category == 'success' else 'bg-red-600' }}">{{ message }}</div>
+          {% endfor %}
+        {% endif %}
+      {% endwith %}
+
+      <div class="bg-amber-50 border border-amber-200 rounded-xl p-4 text-sm text-amber-800 mb-6">
+        <strong>📌 Nota:</strong> La dirección, WhatsApp y horarios se editan desde <a href="{{ url_for('admin.cms_settings') }}" class="text-church-blue font-semibold hover:underline">Configuración General</a>. Aquí solo agregas información adicional y la URL del mapa.
+      </div>
+
+      <form method="POST" action="" class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 sm:p-8 space-y-6">
+        <div>
+          <label for="info_adicional" class="block text-sm font-medium text-slate-700 mb-1">Información adicional (HTML)</label>
+          <textarea name="info_adicional" id="info_adicional" rows="6"
+                    class="w-full rounded-lg border border-slate-300 px-4 py-3 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-church-blue"
+                    placeholder="Ej: Teléfono fijo, correo alternativo, redes sociales...">{{ content.get('info_adicional', '') }}</textarea>
+        </div>
+        <div>
+          <label for="map_url" class="block text-sm font-medium text-slate-700 mb-1">URL del Mapa de Google Maps</label>
+          <input type="url" name="map_url" id="map_url"
+                 value="{{ content.get('map_url', '') }}"
+                 class="w-full rounded-lg border border-slate-300 px-4 py-3 focus:outline-none focus:ring-2 focus:ring-church-blue"
+                 placeholder="https://www.google.com/maps/embed?pb=...">
+          <p class="text-xs text-slate-400 mt-1">Pega la URL de嵌入 de Google Maps (embed src)</p>
+        </div>
+
+        <div class="flex gap-4 pt-4 border-t border-slate-100">
+          <button type="submit" class="px-8 py-3 bg-church-blue text-white font-semibold rounded-lg hover:bg-blue-800 transition-colors">Guardar cambios</button>
+          <a href="{{ url_for('admin.cms_dashboard') }}" class="px-8 py-3 text-slate-600 font-medium rounded-lg hover:bg-slate-100 transition-colors no-underline">Cancelar</a>
+        </div>
+      </form>
+
+      <div class="mt-6 bg-blue-50 border border-blue-200 rounded-xl p-4 text-sm text-blue-800">
+        <strong>💡 Cómo obtener la URL del mapa:</strong> Ve a Google Maps, busca tu dirección, haz clic en "Compartir" → "Insertar un mapa" y copia el src del iframe.
+      </div>
+    </main>
+  </div>
+
+  <script>
+    document.getElementById('sidebar-toggle')?.addEventListener('click', function() {
+      document.getElementById('sidebar')?.classList.toggle('-translate-x-full');
+    });
+  </script>
+</body>
+</html>

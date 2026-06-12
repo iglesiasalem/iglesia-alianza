@@ -1,0 +1,52 @@
+<header class="fixed top-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-sm border-b border-slate-200/60" role="banner">
+  <nav class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between h-16" aria-label="Navegación principal">
+    <a href="{{ url_for('main.index') }}" class="flex items-center gap-2 text-church-blue font-display text-xl no-underline hover:opacity-80 transition-opacity" aria-label="Ir al inicio">
+      <img src="{{ logo_url }}" alt="Logo" class="w-8 h-8 rounded-full object-cover">
+      <span class="hidden sm:inline">{{ org_name }}</span>
+    </a>
+
+    <button id="mobile-menu-btn" class="sm:hidden p-2 rounded-md text-slate-600 hover:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-church-blue" aria-label="Abrir menú" aria-expanded="false" aria-controls="mobile-menu">
+      <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
+    </button>
+
+    <ul class="hidden sm:flex items-center gap-1 list-none m-0 p-0" role="list">
+      {% for label, endpoint in [("Inicio", "main.index"), ("Nosotros", "main.nosotros"), ("Ministerios", "main.ministerios"), ("Eventos", "main.eventos"), ("Contacto", "contact.contacto")] %}
+      <li>
+        <a href="{{ url_for(endpoint) }}"
+           class="px-3 py-2 rounded-lg text-sm font-medium text-slate-600 hover:text-church-blue hover:bg-slate-100 transition-colors no-underline {{ 'text-church-blue bg-slate-100' if request.endpoint == endpoint }}">
+          {{ label }}
+        </a>
+      </li>
+      {% endfor %}
+      {% if admin_logged_in %}
+      <li>
+        <a href="{{ url_for('admin.events') }}"
+           class="px-3 py-2 rounded-lg text-sm font-medium text-amber-600 hover:text-amber-700 hover:bg-amber-50 transition-colors no-underline">
+          Admin
+        </a>
+      </li>
+      {% endif %}
+    </ul>
+  </nav>
+
+  <div id="mobile-menu" class="sm:hidden hidden border-t border-slate-200 bg-white" role="menu" aria-label="Menú móvil">
+    <ul class="flex flex-col px-4 py-2 gap-1 list-none m-0" role="list">
+      {% for label, endpoint in [("Inicio", "main.index"), ("Nosotros", "main.nosotros"), ("Ministerios", "main.ministerios"), ("Eventos", "main.eventos"), ("Contacto", "contact.contacto")] %}
+      <li role="none">
+        <a href="{{ url_for(endpoint) }}" role="menuitem"
+           class="block px-3 py-2 rounded-lg text-sm font-medium text-slate-600 hover:text-church-blue hover:bg-slate-100 transition-colors no-underline {{ 'text-church-blue bg-slate-100' if request.endpoint == endpoint }}">
+          {{ label }}
+        </a>
+      </li>
+      {% endfor %}
+      {% if admin_logged_in %}
+      <li role="none">
+        <a href="{{ url_for('admin.events') }}" role="menuitem"
+           class="block px-3 py-2 rounded-lg text-sm font-medium text-amber-600 hover:text-amber-700 hover:bg-amber-50 transition-colors no-underline">
+          Admin
+        </a>
+      </li>
+      {% endif %}
+    </ul>
+  </div>
+</header>

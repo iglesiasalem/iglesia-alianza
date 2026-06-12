@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin — Nosotros</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: { colors: { church: { blue: '#1E3A8A', gold: '#F59E0B', dark: '#0F172A' } } },
+      },
+    }
+  </script>
+</head>
+<body class="bg-slate-100 font-sans antialiased min-h-screen">
+  {% include "admin/_sidebar.html" %}
+
+  <div class="lg:pl-64">
+    <header class="bg-white shadow-sm border-b border-slate-200 sticky top-0 z-30">
+      <div class="h-16 px-4 sm:px-6 flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <button id="sidebar-toggle" class="lg:hidden p-2 rounded-md text-slate-500 hover:bg-slate-100">
+            <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
+          </button>
+          <h1 class="font-bold text-slate-800 text-lg">Nosotros</h1>
+        </div>
+        <div class="flex items-center gap-3">
+          <a href="{{ url_for('main.index') }}" target="_blank" class="text-sm text-slate-500 hover:text-church-blue no-underline">Ver sitio</a>
+          <a href="{{ url_for('admin.logout') }}" class="text-sm text-red-600 hover:underline no-underline">Cerrar sesión</a>
+        </div>
+      </div>
+    </header>
+
+    <main class="p-4 sm:p-6 lg:p-8 max-w-4xl">
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+          {% for category, message in messages %}
+            <div class="mb-6 px-4 py-3 rounded-lg text-white text-sm {{ 'bg-emerald-600' if category == 'success' else 'bg-red-600' }}">{{ message }}</div>
+          {% endfor %}
+        {% endif %}
+      {% endwith %}
+
+      <!-- Text Content Editor -->
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 sm:p-8 mb-8">
+        <h2 class="font-bold text-lg text-slate-800 mb-6">Contenido de la página</h2>
+        <form method="POST" action="">
+          <div class="space-y-5">
+            <div>
+              <label for="historia" class="block text-sm font-medium text-slate-700 mb-1">Historia (HTML permitido)</label>
+              <textarea name="historia" id="historia" rows="8"
+                        class="w-full rounded-lg border border-slate-300 px-4 py-3 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-church-blue"
+                        placeholder="Escribe la historia de la iglesia...">{{ content.get('historia', '') }}</textarea>
+            </div>
+            <div>
+              <label for="vision" class="block text-sm font-medium text-slate-700 mb-1">Visión</label>
+              <textarea name="vision" id="vision" rows="4"
+                        class="w-full rounded-lg border border-slate-300 px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-church-blue"
+                        placeholder="Visión de la iglesia...">{{ content.get('vision', '') }}</textarea>
+            </div>
+            <div>
+              <label for="mision" class="block text-sm font-medium text-slate-700 mb-1">Misión</label>
+              <textarea name="mision" id="mision" rows="4"
+                        class="w-full rounded-lg border border-slate-300 px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-church-blue"
+                        placeholder="Misión de la iglesia...">{{ content.get('mision', '') }}</textarea>
+            </div>
+            <div>
+              <label for="creencias" class="block text-sm font-medium text-slate-700 mb-1">Creencias (HTML)</label>
+              <textarea name="creencias" id="creencias" rows="6"
+                        class="w-full rounded-lg border border-slate-300 px-4 py-3 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-church-blue"
+                        placeholder="Creencias fundamentales...">{{ content.get('creencias', '') }}</textarea>
+            </div>
+          </div>
+          <button type="submit" class="mt-6 px-8 py-3 bg-church-blue text-white font-semibold rounded-lg hover:bg-blue-800 transition-colors">Guardar contenido</button>
+        </form>
+      </div>
+
+      <!-- Team Members -->
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 sm:p-8">
+        <div class="flex items-center justify-between mb-6">
+          <div>
+            <h2 class="font-bold text-lg text-slate-800">Miembros del Equipo</h2>
+            <p class="text-sm text-slate-500">Pastores, líderes y personal de la iglesia</p>
+          </div>
+          <a href="{{ url_for('admin.team_new') }}" class="px-4 py-2 bg-church-blue text-white text-sm font-semibold rounded-lg hover:bg-blue-800 transition-colors no-underline">+ Añadir Miembro</a>
+        </div>
+
+        {% if team_members %}
+        <div class="space-y-3">
+          {% for member in team_members %}
+          <div class="flex items-center gap-4 p-4 bg-slate-50 rounded-xl border border-slate-100 {{ 'opacity-60' if not member.is_active }}">
+            {% if member.photo_filename %}
+            <img src="{{ url_for('static', filename='uploads/team/' + member.photo_filename) }}"
+                 alt="{{ member.name }}" class="w-14 h-14 rounded-full object-cover flex-shrink-0">
+            {% else %}
+            <div class="w-14 h-14 bg-church-blue/10 rounded-full flex items-center justify-center flex-shrink-0">
+              <svg class="w-6 h-6 text-church-blue" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>
+              </svg>
+            </div>
+            {% endif %}
+            <div class="flex-1 min-w-0">
+              <p class="font-medium text-slate-800 truncate">{{ member.name }}</p>
+              <p class="text-sm text-slate-500 truncate">{{ member.role or '—' }}</p>
+            </div>
+            <div class="flex items-center gap-2 flex-shrink-0">
+              <span class="text-xs text-slate-400">#{{ member.order }}</span>
+              <a href="{{ url_for('admin.team_edit', member_id=member.id) }}" class="px-3 py-1 text-xs bg-church-blue/10 text-church-blue rounded-lg hover:bg-church-blue/20 no-underline">Editar</a>
+              <form method="POST" action="{{ url_for('admin.team_delete', member_id=member.id) }}" onsubmit="return confirm('¿Eliminar a «{{ member.name }}»?');" class="inline">
+                <button type="submit" class="px-3 py-1 text-xs bg-red-100 text-red-700 rounded-lg hover:bg-red-200">Eliminar</button>
+              </form>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+        {% else %}
+        <div class="text-center py-12 text-slate-500">
+          <svg class="w-12 h-12 mx-auto mb-3 text-slate-300" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/>
+          </svg>
+          <p class="text-lg font-medium mb-1">No hay miembros del equipo</p>
+          <p class="text-sm mb-4">Añade pastores y líderes para que aparezcan en la página</p>
+          <a href="{{ url_for('admin.team_new') }}" class="inline-flex px-4 py-2 bg-church-blue text-white text-sm font-semibold rounded-lg hover:bg-blue-800 transition-colors no-underline">+ Añadir Miembro</a>
+        </div>
+        {% endif %}
+      </div>
+    </main>
+  </div>
+
+  <script>
+    document.getElementById('sidebar-toggle')?.addEventListener('click', function() {
+      document.getElementById('sidebar')?.classList.toggle('-translate-x-full');
+    });
+  </script>
+</body>
+</html>

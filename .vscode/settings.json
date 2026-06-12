@@ -1,0 +1,13 @@
+{
+  "tailwindCSS.includeLanguages": {
+    "html": "html",
+    "jinja-html": "html"
+  },
+  "tailwindCSS.experimental.classRegex": [],
+  "files.associations": {
+    "*.html": "jinja-html"
+  },
+  "editor.quickSuggestions": {
+    "strings": true
+  }
+}

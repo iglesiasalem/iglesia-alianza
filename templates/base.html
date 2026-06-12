@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="es" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#1E3A8A">
+
+  <title>{{ meta.title if meta else "Iglesia Cristiana La Alianza — Sede Dolores, Tolima" }}</title>
+  <meta name="description" content="{{ meta.description if meta else 'Somos una comunidad de fe comprometida con llevar el mensaje de esperanza y amor de Cristo a Dolores, Tolima y toda Colombia.' }}">
+
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="{{ meta.title if meta else 'Iglesia Cristiana La Alianza' }}">
+  <meta property="og:description" content="{{ meta.description if meta else 'Somos una comunidad de fe comprometida con llevar el mensaje de esperanza y amor de Cristo.' }}">
+  <meta property="og:image" content="{{ url_for('static', filename='img/logo.jpg') }}">
+  <meta property="og:locale" content="es_CO">
+  <meta property="og:site_name" content="Iglesia Cristiana La Alianza">
+
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="{{ meta.title if meta else 'Iglesia Cristiana La Alianza' }}">
+  <meta name="twitter:description" content="{{ meta.description if meta else 'Somos una comunidad de fe comprometida con llevar el mensaje de esperanza y amor de Cristo.' }}">
+
+  <link rel="canonical" href="{{ request.url }}">
+  <link rel="sitemap" href="{{ url_for('static', filename='sitemap.xml') }}">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            display: ['Playfair Display', 'serif'],
+          },
+          colors: {
+            church: { blue: '#1E3A8A', gold: '#F59E0B', dark: '#0F172A' },
+          },
+        },
+      },
+    }
+  </script>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/input.css') }}">
+
+  {% block head_extra %}{% endblock %}
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Church",
+    "name": "{{ org_name }}",
+    "alternateName": "La Alianza",
+    "description": "Comunidad de fe cristiana en Dolores, Tolima.",
+    "address": {
+      "@type": "PostalAddress",
+      "streetAddress": "{{ direccion }}",
+      "addressLocality": "Dolores",
+      "addressRegion": "Tolima",
+      "addressCountry": "CO"
+    },
+    "telephone": "{{ whatsapp }}",
+    "url": "{{ request.url_root.rstrip('/') }}",
+    "sameAs": [
+      "{{ socials.facebook }}",
+      "{{ socials.youtube }}",
+      "{{ socials.instagram }}"
+    ],
+    "founder": {
+      "@type": "Person",
+      "name": "{{ pastor }}"
+    },
+    "openingHoursSpecification": [
+      {"@type": "OpeningHoursSpecification", "dayOfWeek": "Sunday", "opens": "09:00", "closes": "10:30"},
+      {"@type": "OpeningHoursSpecification", "dayOfWeek": "Sunday", "opens": "18:00", "closes": "19:30"},
+      {"@type": "OpeningHoursSpecification", "dayOfWeek": "Wednesday", "opens": "19:00", "closes": "20:30"}
+    ]
+  }
+  </script>
+</head>
+<body class="bg-white font-sans text-slate-800 antialiased">
+  {% include "components/navbar.html" %}
+
+  <main id="main-content" role="main">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <div class="fixed top-20 right-4 z-50 flex flex-col gap-2 max-w-sm">
+          {% for category, message in messages %}
+            <div class="toast px-4 py-3 rounded-lg shadow-lg text-white text-sm font-medium {{ 'bg-emerald-600' if category == 'success' else 'bg-red-600' }}" role="alert">
+              {{ message }}
+            </div>
+          {% endfor %}
+        </div>
+      {% endif %}
+    {% endwith %}
+
+    {% block content %}{% endblock %}
+  </main>
+
+  {% include "components/footer.html" %}
+
+  {% include "components/whatsapp-fab.html" %}
+  {% include "components/admin-login-modal.html" %}
+
+  <script src="{{ url_for('static', filename='js/main.js') }}" defer></script>
+</body>
+</html>

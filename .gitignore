@@ -1,0 +1,14 @@
+__pycache__/
+*.py[cod]
+*.egg-info/
+.env
+.venv/
+venv/
+*.db
+.DS_Store
+Thumbs.db
+nul
+stdout.txt
+stderr.txt
+church.db
+port_pid.txt
