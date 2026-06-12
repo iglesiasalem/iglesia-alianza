@@ -24,7 +24,7 @@ class Config:
     """
 
     # Flask
-    SECRET_KEY: str = os.getenv("SECRET_KEY", "dev-secret-key-change-in-prod")
+    SECRET_KEY: str = os.getenv("SECRET_KEY", "aOuPsPwbjL_EEimqApqfLCkqXfdK9WIPm_6szkbrXTo")
     DEBUG: bool = os.getenv("FLASK_DEBUG", "1") == "1"
     TESTING: bool = False
 
@@ -37,7 +37,7 @@ class Config:
     ORG_FULL_NAME: str = "Alianza Cristiana y Misionera en Colombia"
     SEDE: str = "Dolores, Tolima, Colombia"
     PASTOR: str = os.getenv("PASTOR", "[EDITAR: Ps. Nombre Apellido]")
-    DIRECCION: str = os.getenv("DIRECCION", "[EDITAR: Calle Principal #X-XX]")
+    DIRECCION: str = os.getenv("DIRECCION", "[EDITAR: Cra X #Y-ZZ, Dolores, Tolima]")
     WHATSAPP: str = os.getenv("WHATSAPP", "[EDITAR: +573001234567]")
     VERSE: str = (os.getenv("VERSE", "")
                   or "Mateo 28:19 — Por tanto, id, y haced discípulos a todas las naciones")
@@ -46,9 +46,9 @@ class Config:
         "miercoles": "7:00 PM",
     })
     SOCIALS: dict[str, str] = field(default_factory=lambda: {
-        "facebook": os.getenv("FACEBOOK_URL", "#"),
-        "youtube": os.getenv("YOUTUBE_URL", "#"),
-        "instagram": os.getenv("INSTAGRAM_URL", "#"),
+        "facebook": os.getenv("FACEBOOK_URL", "https://facebook.com/iglesiaalianzadolores"),
+        "youtube": os.getenv("YOUTUBE_URL", "https://youtube.com/@iglesiaalianzadolores"),
+        "instagram": os.getenv("INSTAGRAM_URL", "https://instagram.com/iglesiaalianzadolores"),
     })
 
     # Email (SMTP) — optional; if unset, messages are logged
@@ -66,7 +66,7 @@ class Config:
     SQLALCHEMY_DATABASE_URI: str = os.getenv("DATABASE_URL", "sqlite:///church.db")
 
     # Admin
-    ADMIN_PASSWORD: str = os.getenv("ADMIN_PASSWORD", "admin123")
+    ADMIN_PASSWORD: str = os.getenv("ADMIN_PASSWORD", "t2qaCYT7XFeF1RAl")
 
     # Base path
     BASE_DIR: Path = Path(__file__).resolve().parent
